@@ -52,6 +52,8 @@ namespace ValheimVRMod.Scripts
         }
 
         public PhysicsEstimator physicsEstimator { get; private set; }
+        // When two-handed weapons are equipped, one hand snaps to the weapon automatically. The other hand is the 'free hand'.
+        private VRInputSource freeHandInputSource { get { return isDominantHandWeapon ? VRPlayer.secondaryWeaponHandInputSource : VRPlayer.mainWeaponHandInputSource; } }
         private Transform frontHandConnector { get { return twoHandedState == TwoHandedState.LeftHandBehind ? VrikCreator.localPlayerRightHandConnector : VrikCreator.localPlayerLeftHandConnector; } }
         private Transform rearHandConnector { get { return twoHandedState == TwoHandedState.LeftHandBehind ? VrikCreator.localPlayerLeftHandConnector : VrikCreator.localPlayerRightHandConnector; } }
         private Transform lastRenderedTransform;
@@ -275,9 +277,9 @@ namespace ValheimVRMod.Scripts
                     }
                 }
             }
-            else if (!VRInputActions.valheim_Grab.GetState(VRInputSource.LeftHand) ||
-                    !VRInputActions.valheim_Grab.GetState(VRInputSource.RightHand))
+            else if (!VRInputActions.valheim_Grab.GetState(freeHandInputSource))
             {
+                // The weapon hand holds the weapon since it was equipped, so only the free hand needs to grab it.
                 return TwoHandedState.SingleHanded;
             }
 
