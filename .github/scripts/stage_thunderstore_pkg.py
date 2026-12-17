@@ -33,7 +33,7 @@ Synced fork of [brandonmousseau/vhvr-mod](https://github.com/brandonmousseau/vhv
 - **Crossbows Fixed in VR + Staged Reloads**: Fixes the two-handed crossbow grip lockup that prevented crossbows from aiming and firing in VR, adds staged ratchet reloads so releasing the string mid-draw keeps progress, locks foregrip orientation to your dominant hand behind, and stabilizes two-handed aim.
 - **Two-Handed Weapons Fixed (Two-Handed Swords, Battleaxes, Polearms, Sledges)**: Fixes strict two-handed grip detection (`82 deg` entry angle & `0.55m` / `75%` shaft reach) so two-handed weapons engage reliably instead of failing to grab.
 - **Fists & Dual-Wield Punching Fixed**: Fixes missed punches, hooks, and uppercuts by lowering the bare-hand speed gate (`1.35 m/s`), widening the punch cone (`70 deg`), and scaling dual-wield swing thresholds (`0.72x`).
-- **Saints & Sinners Style Swinging (Less Heft)**: Replaces weightless snapping with spring-damped physical weapon inertia (`HeftScale = 1.0`), `0.22m` tip angular arc momentum, `0.85x` 2H swing speed threshold, and a `0.10s` rolling peak momentum window.
+- **Saints & Sinners Style Swinging (Less Heft) & Face-Guard Block**: Replaces weightless snapping with spring-damped physical weapon inertia (`HeftScale = 1.0`), `0.22m` tip angular arc momentum, `0.85x` 2H swing speed threshold, `0.10s` rolling peak momentum window, and ensures holding a two-handed weapon in front of your face always blocks incoming hits.
 """
 (pkg / "README.md").write_text(readme, encoding="utf-8")
 

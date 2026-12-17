@@ -34,11 +34,13 @@ namespace VRTwoHandedCombatFix
         internal static ConfigEntry<float> FistMaxJabAngleDeg;
         internal static ConfigEntry<float> DualWieldSwingScale;
 
-        // 4. Saints & Sinners Swing Physics (Less Heft)
+        // 4. Saints & Sinners Swing Physics (Less Heft) & Face-Guard Block
         internal static ConfigEntry<bool> SwingInertiaEnabled;
         internal static ConfigEntry<float> HeftScale;
         internal static ConfigEntry<float> TwoHandedSwingThresholdScale;
         internal static ConfigEntry<float> ArcMomentumBufferSeconds;
+        internal static ConfigEntry<bool> FaceGuardBlockEnabled;
+        internal static ConfigEntry<float> FaceGuardMaxDistance;
 
         private Harmony _harmony;
 
@@ -62,6 +64,8 @@ namespace VRTwoHandedCombatFix
             HeftScale = Config.Bind("4_SwingPhysics", "HeftScale", 1.0f, "Physical inertia scale (0 = instant vanilla snap, 1.0 = S&S with less heft, 1.8 = heavy S&S).");
             TwoHandedSwingThresholdScale = Config.Bind("4_SwingPhysics", "TwoHandedSwingThresholdScale", 0.85f, "Swing speed requirement scale for two-handed weapons.");
             ArcMomentumBufferSeconds = Config.Bind("4_SwingPhysics", "ArcMomentumBufferSeconds", 0.10f, "Short arc-peak momentum window (seconds) so smooth swings don't drop right before impact.");
+            FaceGuardBlockEnabled = Config.Bind("4_SwingPhysics", "FaceGuardBlockEnabled", true, "Automatically block incoming hits when holding a two-handed weapon in front of your face.");
+            FaceGuardMaxDistance = Config.Bind("4_SwingPhysics", "FaceGuardMaxDistance", 0.70f, "Max distance (m) from your face/head within which a two-handed weapon counts as guarding.");
 
             _harmony = new Harmony(PluginGuid);
             if (!VhvrBridge.TryInitialize(_harmony, Logger))
@@ -87,6 +91,8 @@ namespace VRTwoHandedCombatFix
         private static Type _weaponCollisionType;
         private static Type _fistCollisionType;
         private static Type _crossbowMorphType;
+        private static Type _weaponBlockType;
+        private static Type _blockBaseType;
         private static Type _equipScriptType;
         private static Type _vhvrConfigType;
         private static Type _vrPlayerType;
@@ -111,6 +117,8 @@ namespace VRTwoHandedCombatFix
         private static PropertyInfo _vrRightDominantProp;
         private static PropertyInfo _vrLeftPhysProp;
         private static PropertyInfo _vrRightPhysProp;
+        private static FieldInfo _vrCamField;
+        private static PropertyInfo _vrCamProp;
         private static MethodInfo _physGetVelMethod;
         private static MethodInfo _physGetAngVelMethod;
 
@@ -141,6 +149,10 @@ namespace VRTwoHandedCombatFix
         private static FieldInfo _cbmRealLifeDrawField;
         private static FieldInfo _cbmWeaponField;
         private static MethodInfo _cbmGetReloadActionMethod;
+
+        private static FieldInfo _wbWeaponWieldField;
+        private static FieldInfo _blockBlockingField;
+        private static PropertyInfo _lwwPhysicsEstProp;
 
         private static readonly ConditionalWeakTable<object, SmoothedPoseState> PoseStates = new();
         private static readonly ConditionalWeakTable<object, SwingArcState> SwingArcStates = new();
@@ -173,6 +185,8 @@ namespace VRTwoHandedCombatFix
             _weaponCollisionType = AccessTools.TypeByName("ValheimVRMod.Scripts.WeaponCollision");
             _fistCollisionType = AccessTools.TypeByName("ValheimVRMod.Scripts.FistCollision");
             _crossbowMorphType = AccessTools.TypeByName("ValheimVRMod.Scripts.CrossbowMorphManager");
+            _weaponBlockType = AccessTools.TypeByName("ValheimVRMod.Scripts.Block.WeaponBlock");
+            _blockBaseType = AccessTools.TypeByName("ValheimVRMod.Scripts.Block.Block");
             _equipScriptType = AccessTools.TypeByName("ValheimVRMod.Utilities.EquipScript");
             _vhvrConfigType = AccessTools.TypeByName("ValheimVRMod.Utilities.VHVRConfig");
             _vrPlayerType = AccessTools.TypeByName("ValheimVRMod.VRCore.VRPlayer");
@@ -203,6 +217,8 @@ namespace VRTwoHandedCombatFix
             _vrRightDominantProp = AccessTools.Property(_vrPlayerType, "isRightHandMainWeaponHand");
             _vrLeftPhysProp = AccessTools.Property(_vrPlayerType, "leftHandPhysicsEstimator");
             _vrRightPhysProp = AccessTools.Property(_vrPlayerType, "rightHandPhysicsEstimator");
+            _vrCamField = AccessTools.Field(_vrPlayerType, "vrCam");
+            _vrCamProp = AccessTools.Property(_vrPlayerType, "vrCam");
             _physGetVelMethod = AccessTools.Method(_physicsEstimatorType, "GetVelocity");
             _physGetAngVelMethod = AccessTools.Method(_physicsEstimatorType, "GetAngularVelocity");
 
@@ -262,6 +278,18 @@ namespace VRTwoHandedCombatFix
                     postfix: nameof(CrossbowMorphRenderPostfix), logger: logger);
                 patched += TryPatch(harmony, AccessTools.Method(_crossbowMorphType, "UpdateWeaponLoading", new[] { typeof(Player), typeof(float) }),
                     prefix: nameof(CrossbowUpdateLoadingPrefix), postfix: nameof(CrossbowUpdateLoadingPostfix), logger: logger);
+            }
+
+            if (_weaponBlockType != null && _blockBaseType != null)
+            {
+                _wbWeaponWieldField = AccessTools.Field(_weaponBlockType, "weaponWield");
+                _blockBlockingField = AccessTools.Field(_blockBaseType, "_blocking");
+                _lwwPhysicsEstProp = AccessTools.Property(_localWeaponWieldType, "physicsEstimator");
+
+                patched += TryPatch(harmony, AccessTools.Method(_weaponBlockType, "setBlocking", new[] { typeof(HitData) }),
+                    postfix: nameof(WeaponBlockSetBlockingPostfix), logger: logger);
+                patched += TryPatch(harmony, AccessTools.Method(_localWeaponWieldType, "allowBlocking"),
+                    postfix: nameof(AllowBlockingPostfix), logger: logger);
             }
 
             logger.LogInfo($"[VRTwoHandedCombatFix] Applied {patched} runtime patches to ValheimVRMod.");
@@ -641,6 +669,60 @@ namespace VRTwoHandedCombatFix
                 if (action.m_time < floorTime)
                     action.m_time = floorTime;
             }
+        }
+
+        private static bool IsTwoHandedWeaponInFrontOfFace(object localWeaponWield)
+        {
+            if (!VRTwoHandedCombatFixPlugin.FaceGuardBlockEnabled.Value || localWeaponWield == null)
+                return false;
+
+            int twoHandedState = _wwTwoHandedStateProp != null ? Convert.ToInt32(_wwTwoHandedStateProp.GetValue(localWeaponWield)) : 0;
+            string equipName = GetEquipTypeName(localWeaponWield);
+            bool isTwoHanded = twoHandedState != 0 || IsTwoHandedGripCandidate(equipName);
+            if (!isTwoHanded)
+                return false;
+
+            Camera vrCam = (_vrCamProp?.GetValue(null) ?? _vrCamField?.GetValue(null)) as Camera;
+            if (vrCam == null)
+                vrCam = Camera.main;
+            if (vrCam == null)
+                return false;
+
+            Vector3 weaponPos;
+            if (_lwwPhysicsEstProp?.GetValue(localWeaponWield) is Component physComp && physComp != null)
+                weaponPos = physComp.transform.position;
+            else if (localWeaponWield is Component wwComp && wwComp != null)
+                weaponPos = wwComp.transform.position;
+            else
+                return false;
+
+            Vector3 camPos = vrCam.transform.position;
+            Vector3 toWeapon = weaponPos - camPos;
+            float maxDist = Mathf.Clamp(VRTwoHandedCombatFixPlugin.FaceGuardMaxDistance.Value, 0.35f, 1.2f);
+            if (toWeapon.sqrMagnitude > maxDist * maxDist || toWeapon.sqrMagnitude < 0.001f)
+                return false;
+
+            // Held in front of face (forward cone ~75 deg)
+            return Vector3.Dot(toWeapon.normalized, vrCam.transform.forward) > 0.25f;
+        }
+
+        private static void AllowBlockingPostfix(object __instance, ref bool __result)
+        {
+            if (!__result && IsTwoHandedWeaponInFrontOfFace(__instance))
+                __result = true;
+        }
+
+        private static void WeaponBlockSetBlockingPostfix(object __instance)
+        {
+            if (__instance == null || _wbWeaponWieldField == null || _blockBlockingField == null)
+                return;
+
+            if ((bool)_blockBlockingField.GetValue(__instance))
+                return;
+
+            object ww = _wbWeaponWieldField.GetValue(__instance);
+            if (IsTwoHandedWeaponInFrontOfFace(ww))
+                _blockBlockingField.SetValue(__instance, true);
         }
     }
 }
