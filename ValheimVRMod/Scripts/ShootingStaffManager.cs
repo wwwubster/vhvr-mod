@@ -24,7 +24,7 @@ namespace ValheimVRMod.Scripts
 
         public bool AttemptingAttack
         {
-            get { return MagicStaffUtils.IsShootingTriggerHeld(); }
+            get { return MagicStaffUtils.IsStaffCastingAllowed() && MagicStaffUtils.IsShootingTriggerHeld(); }
         }
 
         public bool IsSecondaryAttack

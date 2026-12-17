@@ -62,6 +62,12 @@ namespace ValheimVRMod.Scripts
                 (VHVRConfig.AllowSimpleMagicAttack() || VRInputActions.valheim_Grab.GetState(itemHand));
         }
 
+        // Whether a staff may cast in its current state: with TwoHandedStaffActivation only when two-handed.
+        public static bool IsStaffCastingAllowed()
+        {
+            return !VHVRConfig.TwoHandedStaffActivation() || LocalWeaponWield.isCurrentlyTwoHanded();
+        }
+
         // The secondary attack is made with the trigger of the hand that is not holding the staff.
         private static bool IsSecondaryTriggerHeld()
         {

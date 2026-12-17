@@ -148,6 +148,7 @@ namespace ValheimVRMod.Utilities
         private static ConfigEntry<float> smoothTurnSpeed;
         private static ConfigEntry<bool> invertXAxis;
         private static ConfigEntry<bool> allowSimpleMagicAttack;
+        private static ConfigEntry<bool> twoHandedStaffActivation;
         private static ConfigEntry<string> groqApiKey;
 
         // Graphics Settings
@@ -964,6 +965,10 @@ namespace ValheimVRMod.Utilities
                                                     "Allows casting with a staff, orb or summoner held in one hand by just pulling the trigger of that hand. " +
                                                     "When disabled, casting requires either two-handed wield or holding grab with the same hand while pulling the trigger, " +
                                                     "and swingable staves can only swing-launch when held in one hand");
+            twoHandedStaffActivation = config.Bind("Controls",
+                                                    "TwoHandedStaffActivation",
+                                                    false,
+                                                    "If active, staves can only be casted when held in two hands, using gestures or the rear hand's trigger.");
             groqApiKey = config.Bind(
                 "Controls",
                 "GroqApiKey",
@@ -2040,6 +2045,10 @@ namespace ValheimVRMod.Utilities
         public static bool AllowSimpleMagicAttack()
         {
             return allowSimpleMagicAttack.Value;
+        }
+        public static bool TwoHandedStaffActivation()
+        {
+            return twoHandedStaffActivation.Value;
         }
 
         public static string GroqApiKey()

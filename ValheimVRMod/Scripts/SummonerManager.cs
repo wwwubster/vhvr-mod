@@ -107,6 +107,13 @@ namespace ValheimVRMod.Scripts
         // would swallow the summon before the attack is triggered.
         public bool ConsumeAttemptingAttack()
         {
+            // Block one-handed casts if two-handed casting is active.
+            if (isHeldInMainHand && !MagicStaffUtils.IsStaffCastingAllowed())
+            {
+                pendingSummon = false;
+                return false;
+            }
+
             // Pressing the trigger of the hand holding the summoner attacks directly, without a gesture.
             if (MagicStaffUtils.IsCastTriggerHeld(ItemHandInputSource))
             {

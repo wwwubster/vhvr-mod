@@ -56,6 +56,10 @@ namespace ValheimVRMod.Scripts
         {
             get
             {
+                if (!MagicStaffUtils.IsStaffCastingAllowed())
+                {
+                    return false;
+                }
                 if (UseSwingForCurrentAttack())
                 {
                     return isThrowing;
