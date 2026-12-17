@@ -22,9 +22,11 @@ namespace VRTwoHandedCombatFix
         internal static ConfigEntry<float> TwoHandedEntryMaxAngleDeg;
         internal static ConfigEntry<float> TwoHandedEntryMaxReachMeters;
 
-        // 2. Crossbow Aim Stabilization
+        // 2. Crossbow Aim Stabilization & Staged Reloads
         internal static ConfigEntry<bool> CrossbowStabilizationEnabled;
         internal static ConfigEntry<float> CrossbowAimSmoothing;
+        internal static ConfigEntry<bool> StagedCrossbowReloadEnabled;
+        internal static ConfigEntry<int> CrossbowReloadStages;
 
         // 3. Fists & Dual-Wield Punching
         internal static ConfigEntry<bool> FistsFixEnabled;
@@ -48,6 +50,8 @@ namespace VRTwoHandedCombatFix
 
             CrossbowStabilizationEnabled = Config.Bind("2_Crossbow", "Enabled", true, "Stabilize two-handed crossbow aiming and prevent reversed foregrip swaps.");
             CrossbowAimSmoothing = Config.Bind("2_Crossbow", "AimSmoothing", 34f, "Rotational follow stiffness for two-handed crossbow aiming (higher = snappier).");
+            StagedCrossbowReloadEnabled = Config.Bind("2_Crossbow", "StagedReloadEnabled", true, "Latch crossbow reload progress in stages so releasing the string mid-draw does not reset reload progress to zero.");
+            CrossbowReloadStages = Config.Bind("2_Crossbow", "ReloadStages", 3, "Number of ratchet stages for staged crossbow reloads (2-6).");
 
             FistsFixEnabled = Config.Bind("3_FistsAndDualWield", "Enabled", true, "Make bare-hand punches, hooks, uppercuts, and dual-wield swings register reliably.");
             FistMinPunchSpeed = Config.Bind("3_FistsAndDualWield", "MinPunchSpeed", 1.35f, "Minimum hand speed (m/s) for bare-hand punches to register (vanilla jab requires 3.0).");
@@ -82,6 +86,7 @@ namespace VRTwoHandedCombatFix
         private static Type _weaponWieldType;
         private static Type _weaponCollisionType;
         private static Type _fistCollisionType;
+        private static Type _crossbowMorphType;
         private static Type _equipScriptType;
         private static Type _vhvrConfigType;
         private static Type _vrPlayerType;
@@ -130,8 +135,22 @@ namespace VRTwoHandedCombatFix
         private static MethodInfo _hgIsHandFreeMethod;
         private static MethodInfo _fcHasDualWieldMethod;
 
+        private static PropertyInfo _cbmIsPullingProp;
+        private static PropertyInfo _cbmIsBoltLoadedProp;
+        private static PropertyInfo _cbmShouldAutoReloadProp;
+        private static FieldInfo _cbmRealLifeDrawField;
+        private static FieldInfo _cbmWeaponField;
+        private static MethodInfo _cbmGetReloadActionMethod;
+
         private static readonly ConditionalWeakTable<object, SmoothedPoseState> PoseStates = new();
         private static readonly ConditionalWeakTable<object, SwingArcState> SwingArcStates = new();
+        private static readonly ConditionalWeakTable<ItemDrop.ItemData, StagedReloadState> ReloadStates = new();
+
+        private sealed class StagedReloadState
+        {
+            public float LatchedFraction;
+            public bool WasLoaded;
+        }
 
         private sealed class SmoothedPoseState
         {
@@ -153,6 +172,7 @@ namespace VRTwoHandedCombatFix
             _weaponWieldType = AccessTools.TypeByName("ValheimVRMod.Scripts.WeaponWield");
             _weaponCollisionType = AccessTools.TypeByName("ValheimVRMod.Scripts.WeaponCollision");
             _fistCollisionType = AccessTools.TypeByName("ValheimVRMod.Scripts.FistCollision");
+            _crossbowMorphType = AccessTools.TypeByName("ValheimVRMod.Scripts.CrossbowMorphManager");
             _equipScriptType = AccessTools.TypeByName("ValheimVRMod.Utilities.EquipScript");
             _vhvrConfigType = AccessTools.TypeByName("ValheimVRMod.Utilities.VHVRConfig");
             _vrPlayerType = AccessTools.TypeByName("ValheimVRMod.VRCore.VRPlayer");
@@ -227,6 +247,21 @@ namespace VRTwoHandedCombatFix
                 patched += TryPatch(harmony, AccessTools.Method(_fistCollisionType, "hasMomentum",
                     new[] { typeof(float).MakeByRefType(), typeof(bool).MakeByRefType() }),
                     postfix: nameof(FistHasMomentumPostfix), logger: logger);
+            }
+
+            if (_crossbowMorphType != null)
+            {
+                _cbmIsPullingProp = AccessTools.Property(_crossbowMorphType, "isPulling");
+                _cbmIsBoltLoadedProp = AccessTools.Property(_crossbowMorphType, "isBoltLoaded");
+                _cbmShouldAutoReloadProp = AccessTools.Property(_crossbowMorphType, "shouldAutoReload");
+                _cbmRealLifeDrawField = AccessTools.Field(_crossbowMorphType, "realLifeDrawPercentage");
+                _cbmWeaponField = AccessTools.Field(_crossbowMorphType, "weapon");
+                _cbmGetReloadActionMethod = AccessTools.Method(_crossbowMorphType, "GetReloadAction", new[] { typeof(Player) });
+
+                patched += TryPatch(harmony, AccessTools.Method(_crossbowMorphType, "OnRenderObject"),
+                    postfix: nameof(CrossbowMorphRenderPostfix), logger: logger);
+                patched += TryPatch(harmony, AccessTools.Method(_crossbowMorphType, "UpdateWeaponLoading", new[] { typeof(Player), typeof(float) }),
+                    prefix: nameof(CrossbowUpdateLoadingPrefix), postfix: nameof(CrossbowUpdateLoadingPostfix), logger: logger);
             }
 
             logger.LogInfo($"[VRTwoHandedCombatFix] Applied {patched} runtime patches to ValheimVRMod.");
@@ -515,6 +550,96 @@ namespace VRTwoHandedCombatFix
                 float req = (float)_cfgSwingSpeedReq.Invoke(null, null) * Mathf.Clamp(VRTwoHandedCombatFixPlugin.DualWieldSwingScale.Value, 0.35f, 1.5f);
                 if (speed >= req)
                     __result = true;
+            }
+        }
+
+        private static void CrossbowMorphRenderPostfix(object __instance)
+        {
+            if (!VRTwoHandedCombatFixPlugin.StagedCrossbowReloadEnabled.Value ||
+                __instance == null ||
+                _cbmWeaponField == null ||
+                _cbmRealLifeDrawField == null ||
+                Player.m_localPlayer == null)
+            {
+                return;
+            }
+
+            if (_cbmShouldAutoReloadProp != null && (bool)_cbmShouldAutoReloadProp.GetValue(__instance))
+                return;
+
+            if (_cbmWeaponField.GetValue(__instance) is not ItemDrop.ItemData weapon)
+                return;
+
+            StagedReloadState state = ReloadStates.GetOrCreateValue(weapon);
+            bool loaded = Player.m_localPlayer.IsWeaponLoaded();
+            if (loaded)
+            {
+                state.WasLoaded = true;
+                state.LatchedFraction = 1f;
+                return;
+            }
+            if (state.WasLoaded)
+            {
+                // Just fired — reset staged reload for next shot
+                state.WasLoaded = false;
+                state.LatchedFraction = 0f;
+                return;
+            }
+
+            bool isPulling = _cbmIsPullingProp != null && (bool)_cbmIsPullingProp.GetValue(__instance);
+            float drawPct = (float)_cbmRealLifeDrawField.GetValue(__instance);
+            float curReloadFrac = Mathf.Clamp01(drawPct * drawPct);
+
+            int stages = Mathf.Clamp(VRTwoHandedCombatFixPlugin.CrossbowReloadStages.Value, 2, 6);
+            float step = 1f / stages;
+            float achievedStage = Mathf.Floor(curReloadFrac / step + 0.001f) * step;
+            if (achievedStage > state.LatchedFraction)
+                state.LatchedFraction = Mathf.Clamp01(achievedStage);
+
+            if (!isPulling && state.LatchedFraction > 0f)
+            {
+                float latchedDraw = Mathf.Sqrt(state.LatchedFraction);
+                if (drawPct < latchedDraw)
+                    _cbmRealLifeDrawField.SetValue(__instance, latchedDraw);
+            }
+        }
+
+        private static void CrossbowUpdateLoadingPrefix(object __instance, Player player)
+        {
+            ApplyStagedReloadFloor(__instance, player);
+        }
+
+        private static void CrossbowUpdateLoadingPostfix(object __instance, Player player)
+        {
+            ApplyStagedReloadFloor(__instance, player);
+        }
+
+        private static void ApplyStagedReloadFloor(object morphMgr, Player player)
+        {
+            if (!VRTwoHandedCombatFixPlugin.StagedCrossbowReloadEnabled.Value ||
+                morphMgr == null ||
+                player == null ||
+                player != Player.m_localPlayer ||
+                _cbmWeaponField == null ||
+                _cbmGetReloadActionMethod == null)
+            {
+                return;
+            }
+
+            if (_cbmShouldAutoReloadProp != null && (bool)_cbmShouldAutoReloadProp.GetValue(morphMgr))
+                return;
+
+            if (_cbmWeaponField.GetValue(morphMgr) is not ItemDrop.ItemData weapon)
+                return;
+
+            if (!ReloadStates.TryGetValue(weapon, out StagedReloadState state) || state.LatchedFraction <= 0f)
+                return;
+
+            if (_cbmGetReloadActionMethod.Invoke(morphMgr, new object[] { player }) is Player.MinorActionData action && action.m_duration > 0.01f)
+            {
+                float floorTime = Mathf.Clamp01(state.LatchedFraction) * action.m_duration;
+                if (action.m_time < floorTime)
+                    action.m_time = floorTime;
             }
         }
     }
