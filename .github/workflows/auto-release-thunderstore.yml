@@ -123,19 +123,20 @@ valheim = ["mods", "client-side", "ai-generated"]
           UP_URL: ${{ steps.check.outputs.zip_url }}
 
       - name: Setup .NET and publish to Thunderstore
-        if: steps.check.outputs.needs_update == 'true' && env.HAS_TOKEN == 'true'
+        if: steps.check.outputs.needs_update == 'true'
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-        env:
-          HAS_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN != '' }}
 
       - name: Install tcli and publish
-        if: steps.check.outputs.needs_update == 'true' && env.HAS_TOKEN == 'true'
+        if: steps.check.outputs.needs_update == 'true'
         env:
-          HAS_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN != '' }}
           TCLI_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
         run: |
+          if [ -z "$TCLI_TOKEN" ]; then
+            echo "THUNDERSTORE_TOKEN secret is not set; skipping publish."
+            exit 0
+          fi
           dotnet tool install -g tcli
           cd thunderstore_pkg
           tcli publish --token "$TCLI_TOKEN"
