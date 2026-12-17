@@ -5,6 +5,9 @@ on:
     - cron: '0 9 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   check-and-publish:
     runs-on: ubuntu-latest
@@ -23,6 +26,8 @@ jobs:
           rel = json.loads(urllib.request.urlopen(gh_req).read().decode())
           tag = rel["tag_name"].lstrip("v")
           zip_url = next((a["browser_download_url"] for a in rel.get("assets", []) if a["name"] == "vhvr.zip"), "")
+          with open("upstream_release_notes.md", "w", encoding="utf-8") as nf:
+              nf.write(rel.get("body") or "")
 
           ts_ver = "0.0.0"
           try:
@@ -45,7 +50,7 @@ jobs:
               f.write(f"zip_url={zip_url}\n")
           print(f"Upstream={tag} Thunderstore={ts_ver} needs_update={needs_update}")
 
-      - name: Stage Thunderstore package
+      - name: Stage Thunderstore package and update CHANGELOG
         if: steps.check.outputs.needs_update == 'true'
         env:
           UP_VER: ${{ steps.check.outputs.version }}
@@ -70,3 +75,15 @@ jobs:
           dotnet tool install -g tcli
           cd thunderstore_pkg
           tcli publish --token "$TCLI_TOKEN"
+
+      - name: Commit updated CHANGELOG.md
+        if: steps.check.outputs.needs_update == 'true'
+        run: |
+          rm -f upstream_release_notes.md vhvr.zip
+          if ! git diff --quiet VRTwoHandedCombatFix/CHANGELOG.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add VRTwoHandedCombatFix/CHANGELOG.md
+            git commit -m "Update CHANGELOG for VHVR_Fork ${{ steps.check.outputs.version }}"
+            git push origin master
+          fi

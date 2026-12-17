@@ -23,7 +23,30 @@ with zipfile.ZipFile("vhvr.zip") as z:
 
 shutil.copy2("VRTwoHandedCombatFix/prebuilt/VRTwoHandedCombatFix.dll", pkg / "plugins" / "VRTwoHandedCombatFix.dll")
 shutil.copy2("VRTwoHandedCombatFix/icon.png", pkg / "icon.png")
-shutil.copy2("VRTwoHandedCombatFix/CHANGELOG.md", pkg / "CHANGELOG.md")
+
+changelog_path = Path("VRTwoHandedCombatFix/CHANGELOG.md")
+existing_cl = changelog_path.read_text(encoding="utf-8") if changelog_path.exists() else "# Changelog\n"
+notes_file = Path("upstream_release_notes.md")
+upstream_notes = notes_file.read_text(encoding="utf-8").strip() if notes_file.exists() else ""
+
+if f"## {ver}" not in existing_cl:
+    body_lines = [
+        f"## {ver}",
+        f"- Synced with upstream `brandonmousseau/vhvr-mod` `v{ver}` (bundled with `VRTwoHandedCombatFix`: Crossbow VR fix + staged reloads, forgiving 2H grip, fists/dual-wield fix, S&S swing inertia with less heft, and face-guard 2H block).",
+    ]
+    if upstream_notes:
+        body_lines.append("")
+        body_lines.append("### Upstream Release Notes")
+        body_lines.append(upstream_notes)
+    new_entry = "\n".join(body_lines) + "\n\n"
+    if existing_cl.lstrip().startswith("# Changelog"):
+        idx = existing_cl.find("\n")
+        updated_cl = existing_cl[: idx + 1].rstrip() + "\n\n" + new_entry + existing_cl[idx + 1 :].lstrip()
+    else:
+        updated_cl = "# Changelog\n\n" + new_entry + existing_cl
+    changelog_path.write_text(updated_cl, encoding="utf-8")
+
+shutil.copy2(changelog_path, pkg / "CHANGELOG.md")
 
 readme = """# VHVR Fork (Fixes Crossbows & Two-Handed Weapons in VR)
 
@@ -72,4 +95,4 @@ communities = ["valheim"]
 valheim = ["mods", "client-side", "ai-generated"]
 '''
 (pkg / "thunderstore.toml").write_text(toml, encoding="utf-8")
-print(f"Staged VHVR_Fork {ver}")
+print(f"Staged VHVR_Fork {ver} with updated CHANGELOG.md")
