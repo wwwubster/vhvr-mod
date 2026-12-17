@@ -19,9 +19,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Fetch and merge upstream hhliow/vhvr-mod
+      - name: Fetch and merge upstream brandonmousseau/vhvr-mod
         run: |
-          git remote add upstream https://github.com/hhliow/vhvr-mod.git
+          git remote add upstream https://github.com/brandonmousseau/vhvr-mod.git
           git fetch upstream master
           git merge --no-edit -X ours upstream/master
           git push origin master
