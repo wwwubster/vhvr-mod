@@ -177,6 +177,9 @@ namespace ValheimVRMod.Utilities
         private static ConfigEntry<bool> spearInverseWield;
         private static ConfigEntry<string> twoHandedWield;
         private static ConfigEntry<bool> twoHandedWithShield;
+        private static ConfigEntry<bool> twoHandedToggleGrip;
+        private static ConfigEntry<bool> crossbowToggleGrip;
+        private static ConfigEntry<bool> staffToggleGrip;
         private static ConfigEntry<float> arrowRestElevation;
         private static ConfigEntry<string> arrowRestSide;
         private static ConfigEntry<string> bowDrawRestrictType;
@@ -1186,6 +1189,18 @@ namespace ValheimVRMod.Utilities
                                                     "TwoHandedWithShield",
                                                     false,
                                                     "Allows Two Handed Wield while using shield");
+            twoHandedToggleGrip = config.Bind("Motion Control",
+                                                    "TwoHandedToggleGrip",
+                                                    false,
+                                                    "Enable toggle grip for two-handed melee weapons and tools.");
+            crossbowToggleGrip = config.Bind("Motion Control",
+                                                    "CrossbowToggleGrip",
+                                                    false,
+                                                    "Enable toggle grip for two-handed crossbow-type weapons.");
+            staffToggleGrip = config.Bind("Motion Control",
+                                                    "StaffToggleGrip",
+                                                    false,
+                                                    "Enable toggle grip for two-handed magic staves.");
 
             crossbowSaggitalRotationSource = config.Bind("Motion Control",
                                         "CrossbowSaggitalRotationSource",
@@ -2055,6 +2070,18 @@ namespace ValheimVRMod.Utilities
         public static bool TwoHandedWithShield()
         {
             return twoHandedWithShield.Value;
+        }
+        public static bool ToggleTwoHandedGrip(EquipType equipType)
+        {
+            switch (equipType)
+            {
+                case EquipType.Crossbow:
+                    return crossbowToggleGrip.Value;
+                case EquipType.Magic:
+                    return staffToggleGrip.Value;
+                default:
+                    return twoHandedToggleGrip.Value;
+            }
         }
         public static bool UseThrowDirectionGraphic()
         {

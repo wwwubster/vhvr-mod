@@ -250,7 +250,15 @@ namespace ValheimVRMod.Scripts
                 return TwoHandedState.SingleHanded;
             }
 
-            if (wasTwoHanded && IsTwoHandedWieldSticky())
+            if (VHVRConfig.ToggleTwoHandedGrip(EquipScript.GetEquipTypeFromHash(itemHash)))
+            {
+                bool isPressingGrip = VRInputActions.valheim_Grab.GetStateDown(freeHandInputSource);
+                if (wasTwoHanded ? isPressingGrip : !isPressingGrip)
+                {
+                    return TwoHandedState.SingleHanded;
+                }
+            }
+            else if (wasTwoHanded && IsTwoHandedWieldSticky())
             {
                 if (Vector3.Distance(VRPlayer.leftHand.transform.position, VRPlayer.rightHand.transform.position) > 0.2f)
                 {
