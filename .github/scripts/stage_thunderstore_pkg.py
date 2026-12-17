@@ -4,7 +4,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-ver = os.environ["UP_VER"]
+ver = os.environ["PKG_VER"]
+up_ver = os.environ["UP_VER"]
 zip_url = os.environ["UP_URL"]
 pkg = Path("thunderstore_pkg")
 if pkg.exists():
@@ -31,8 +32,8 @@ upstream_notes = notes_file.read_text(encoding="utf-8").strip() if notes_file.ex
 
 if f"## {ver}" not in existing_cl:
     body_lines = [
-        f"## {ver}",
-        f"- Synced with upstream `brandonmousseau/vhvr-mod` `v{ver}` (bundled with `VRTwoHandedCombatFix`: Crossbow VR fix + staged reloads, forgiving 2H grip, fists/dual-wield fix, S&S swing inertia with less heft, and face-guard 2H block).",
+        f"## {ver} (Upstream v{up_ver})",
+        f"- Synced with upstream `brandonmousseau/vhvr-mod` `v{up_ver}` (bundled with `VRTwoHandedCombatFix`: Crossbow VR fix + staged reloads, forgiving 2H grip, fists/dual-wield fix, S&S swing inertia with less heft, and face-guard 2H block).",
     ]
     if upstream_notes:
         body_lines.append("")
