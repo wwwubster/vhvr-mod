@@ -93,7 +93,7 @@ namespace ValheimVRMod.Patches {
                 return CrossbowManager.CanQueueReloadAction();
             }
 
-            if (VHVRConfig.OneHandedBow() || !VHVRConfig.CrossbowManualReload())
+            if (VHVRConfig.OneHandedBow() || !VHVRConfig.CrossbowManualReload() || VHVRConfig.OneHandedStaffCharging())
             {
                 return true;
             }

@@ -188,6 +188,7 @@ namespace ValheimVRMod.Utilities
         private static ConfigEntry<float> bowStaminaAdjust;
         private static ConfigEntry<string> crossbowSaggitalRotationSource;
         private static ConfigEntry<bool> crossbowManualReload;
+        private static ConfigEntry<bool> oneHandedStaffCharging;
         private static ConfigEntry<bool> oneHandedBow;
         private static ConfigEntry<string> blockingType;
         private static ConfigEntry<float> shieldScale;
@@ -1211,6 +1212,10 @@ namespace ValheimVRMod.Utilities
                                                     "CrossbowManualReload",
                                                     true,
                                                     "When supported, crossbows and grappling hooks requires manually pulling the string to reload");
+            oneHandedStaffCharging = config.Bind("Motion Control",
+                                                    "OneHandedStaffCharging",
+                                                    false,
+                                                    "Enable one-handed staff charging.");
             // TODO: consider having this override crossbowManualReload.
             oneHandedBow = config.Bind(
                 "Motion Control",
@@ -2104,6 +2109,10 @@ namespace ValheimVRMod.Utilities
         public static bool CrossbowManualReload()
         {
             return crossbowManualReload.Value;
+        }
+        public static bool OneHandedStaffCharging()
+        {
+            return oneHandedStaffCharging.Value;
         }
         public static bool OneHandedBow()
         {
