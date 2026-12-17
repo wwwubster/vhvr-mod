@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.6
+- Published backfilled changelog (`0.12.0`–`0.12.5`) and enabled automated changelog updates for future upstream VHVR releases.
+
 ## 0.12.5
 - Added **Face-Guard Two-Handed Block** (`FaceGuardBlockEnabled = true`, `FaceGuardMaxDistance = 0.70m`): holding a two-handed weapon in front of your VR face/head always blocks incoming hits.
 
