@@ -58,6 +58,9 @@ Synced fork of [brandonmousseau/vhvr-mod](https://github.com/brandonmousseau/vhv
 - **Two-Handed Weapons Fixed (Two-Handed Swords, Battleaxes, Polearms, Sledges)**: Fixes strict two-handed grip detection (`82 deg` entry angle & `0.55m` / `75%` shaft reach) so two-handed weapons engage reliably instead of failing to grab.
 - **Fists & Dual-Wield Punching Fixed**: Fixes missed punches, hooks, and uppercuts by lowering the bare-hand speed gate (`1.35 m/s`), widening the punch cone (`70 deg`), and scaling dual-wield swing thresholds (`0.72x`).
 - **Saints & Sinners Style Swinging (Less Heft) & Face-Guard Block**: Replaces weightless snapping with spring-damped physical weapon inertia (`HeftScale = 1.0`), `0.22m` tip angular arc momentum, `0.85x` 2H swing speed threshold, `0.10s` rolling peak momentum window, and ensures holding a two-handed weapon in front of your face always blocks incoming hits.
+
+## Versioning
+Package versions encode upstream `Major.Minor.Patch` plus fork revisions as `Major.Minor.(UpstreamPatch * 100 + ForkRev)` (for example, `0.12.7` = upstream `0.12.0` + fork revision `7`; upstream `0.12.1` will publish as `0.12.100`).
 """
 (pkg / "README.md").write_text(readme, encoding="utf-8")
 

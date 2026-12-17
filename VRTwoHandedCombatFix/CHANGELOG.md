@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.12.7
+- Documented the `Major.Minor.(UpstreamPatch * 100 + ForkRev)` versioning scheme on the Thunderstore README.
+
 ## 0.12.6
 - Published backfilled changelog (`0.12.0`–`0.12.5`) and enabled automated changelog updates for future upstream VHVR releases.
 
