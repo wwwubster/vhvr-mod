@@ -1,0 +1,27 @@
+name: Sync Upstream VHVR
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Fetch and merge upstream hhliow/vhvr-mod
+        run: |
+          git remote add upstream https://github.com/hhliow/vhvr-mod.git
+          git fetch upstream master
+          git merge --no-edit -X ours upstream/master
+          git push origin master
