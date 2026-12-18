@@ -367,7 +367,8 @@ namespace ValheimVRMod.Scripts
                 twoHandedMultitargetSwipeCountdown = twoHandedMultitargetSwipeDuration = WeaponUtils.GetAttackDuration(currentAttack);
             }
 
-            StaticObjects.lastHitPoint = transform.position;
+            StaticObjects.lastHitPoint =
+                isTerrain(collider.gameObject) ? GetTerrainContactPoint(collider, physicsEstimator.GetVelocity().normalized) : transform.position;
             StaticObjects.lastHitDir = physicsEstimator.GetVelocity().normalized;
             StaticObjects.lastHitCollider = collider;
 
@@ -930,6 +931,14 @@ namespace ValheimVRMod.Scripts
         public static bool isTerrain(GameObject target)
         {
             return (target.GetComponentInParent<MineRock5>() == null ? target.transform : target.transform.parent).GetComponent<Heightmap>() != null;
+        }
+
+        // Calculate the point at which a weapon contacts the ground to match vanilla behavior
+        private Vector3 GetTerrainContactPoint(Collider terrain, Vector3 direction)
+        {
+            float reach = GetComponent<Collider>().bounds.extents.magnitude;
+            Ray ray = new Ray(transform.position - direction * reach, direction);
+            return terrain.Raycast(ray, out RaycastHit hit, reach * 2) ? hit.point : transform.position;
         }
     }
 }
