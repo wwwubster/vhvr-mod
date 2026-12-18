@@ -709,7 +709,8 @@ namespace ValheimVRMod.VRCore.UI
                 return Vector2.zero;
             }
 
-            if (!VHVRConfig.UseLookLocomotion() || Player.m_localPlayer == null || VRPlayer.vrCam == null)
+            if (!VHVRConfig.UseLookLocomotion() || Player.m_localPlayer == null || VRPlayer.vrCam == null ||
+                Player.m_localPlayer.GetControlledShip() != null)
             {
                 var input = walk.axis;
                 input.y = -input.y;
