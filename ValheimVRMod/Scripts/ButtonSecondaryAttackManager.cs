@@ -256,15 +256,14 @@ namespace ValheimVRMod.Scripts
                 item.m_shared.m_itemType == ItemDrop.ItemData.ItemType.TwoHandedWeapon &&
                 VHVRConfig.TwoHandedWield() &&
                 !LocalWeaponWield.isCurrentlyTwoHanded();
-            if (!VRInputActions.valheim_Grab.GetState(VRPlayer.mainWeaponHandInputSource) || needsTwoHandedWield)
+            if (needsTwoHandedWield)
             {
                 firstPos = Vector3.zero;
                 lastPos = Vector3.zero;
             }
             
             //Input Check
-            if (VRInputActions.valheim_Grab.GetState(VRPlayer.mainWeaponHandInputSource) &&
-                !inCooldown && 
+            if (!inCooldown &&
                 !VRPlayer.IsClickableGuiOpen && 
                 !needsTwoHandedWield)
             {
