@@ -1,17 +1,20 @@
-"""Builds a Thunderstore package of VHVR from this repository's build output.
+"""Builds VHVR and packages it for Thunderstore.
 
 Mod managers install a package's plugins folder into BepInEx/plugins/<package>, but cannot access the game folder.
 VHVR files are put into plugins, and then loaded into the game folder on the first launch.
 
 Files built by the Unity project (Unity/ValheimVR) are copied from an upstream VHVR release zip.
 
-Usage: make_thunderstore_package.py --upstream-zip vhvr.zip [--configuration Debug] [--out VHVR.zip] [--version 0.12.0]
+Usage: make_thunderstore_package.py --upstream-zip vhvr.zip [--common-dir D:\\SteamLibrary\\steamapps\\common\\]
+       [--configuration Release] [--out VHVR.zip] [--version 0.12.0]
 """
 
 import argparse
+import getpass
 import json
 import re
 import shutil
+import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
@@ -89,20 +92,59 @@ def stage_package_metadata(package, version):
     copy(REPO / "README.md", package / "README.md")
 
 
+def build(configuration, common_dir):
+    command = ["dotnet", "build", str(REPO / "ValheimVRMod" / "ValheimVRMod.csproj"), "-c", configuration,
+               "-p:SkipReleasePackaging=true", "--no-incremental", "-nologo", "-v", "q",
+               # Debug info embeds source paths, which contain the user's home folder.
+               "-p:PathMap=" + str(REPO) + "=."]
+    if common_dir:
+        command.append("-p:CommonDir=" + common_dir)
+    subprocess.run(command, check=True)
+
+
+def personal_info():
+    info = {str(Path.home()), getpass.getuser()}
+    for key in ["user.name", "user.email"]:
+        value = subprocess.run(["git", "config", key], cwd=REPO, capture_output=True, text=True).stdout.strip()
+        if value:
+            info.add(value)
+    return info
+
+
+def check_personal_info(package):
+    needles = {}
+    for value in personal_info():
+        for variant in {value, value.replace("\\", "/")}:
+            needles[variant.lower().encode("utf-8")] = value
+            needles[variant.lower().encode("utf-16-le")] = value
+    leaks = []
+    for path in sorted(package.rglob("*")):
+        if path.is_file():
+            data = path.read_bytes().lower()
+            found = sorted({value for needle, value in needles.items() if needle in data})
+            if found:
+                leaks.append(str(path.relative_to(package)) + ": " + ", ".join(found))
+    if leaks:
+        raise SystemExit("Personal info found, package not written:\n" + "\n".join(leaks))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--upstream-zip", required=True, type=Path, help="An upstream VHVR release vhvr.zip.")
-    parser.add_argument("--configuration", default="Debug", help="The build configuration to package.")
+    parser.add_argument("--common-dir", help="The Steam common folder that contains Valheim.")
+    parser.add_argument("--configuration", default="Release", help="The build configuration to package.")
     parser.add_argument("--out", default=REPO / "VHVR.zip", type=Path, help="The package zip to write.")
     parser.add_argument("--version", default=plugin_version(), help="The package version.")
     args = parser.parse_args()
 
+    build(args.configuration, args.common_dir)
     with tempfile.TemporaryDirectory() as staging:
         package = Path(staging)
         plugins = package / "plugins"
         stage_upstream_files(args.upstream_zip, plugins)
         stage_repo_files(args.configuration, plugins)
         stage_package_metadata(package, args.version)
+        check_personal_info(package)
         args.out.unlink(missing_ok=True)
         shutil.make_archive(str(args.out.with_suffix("")), "zip", package)
     print("Wrote " + str(args.out))
