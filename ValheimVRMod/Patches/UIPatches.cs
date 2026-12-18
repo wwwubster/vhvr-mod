@@ -823,6 +823,9 @@ namespace ValheimVRMod.Patches
                 new Vector3(__instance.m_shipWindIndicatorRoot.transform.position.x,
                 __instance.m_shipWindIndicatorRoot.transform.position.y -
                 __instance.m_shipWindIndicatorRoot.GetComponent<RectTransform>().rect.height * 1.25f);
+
+            // Lock the ship's wind indicator to the ship's frame.
+            __instance.m_shipWindIndicatorRoot.localRotation = Quaternion.identity;
         }
 
     }
