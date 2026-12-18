@@ -17,8 +17,8 @@ namespace ValheimVRMod.VRCore.UI
     static class MissingBindingsPrompt
     {
         // Actions the game cannot be played without, all bound by every default binding shipped with the mod. This is
-        // deliberately not the "mandatory" flag of actions.json, which also covers actions with a fallback, e.g.
-        // ToggleRun falls back to the stick and is left unbound by the default holographic binding.
+        // deliberately not the "mandatory" flag of actions.json, which also covers actions it can do without, e.g.
+        // ToggleRun, which is left unbound by the default holographic binding.
         // The poses are not in here: missing hand tracking is self evident, and they serve as the sign that the binding
         // is in a state fit for checking instead (see IsReadyToCheck()).
         private static readonly VRAction[] ESSENTIAL_ACTIONS = {

@@ -141,13 +141,6 @@ namespace ValheimVRMod.Patches {
         static void Postfix(ref float __result) {
             if (VRControls.mainControlsActive) {
 
-                if (ZInput_GetJoyRightStickY_Patch.hasRunInput 
-                    && VRControls.instance.GetJoyRightStickX() > -0.5f 
-                    && VRControls.instance.GetJoyRightStickX() < 0.5f)
-                {
-                    return;
-                }
-
                 if (VRPlayer.inImmersiveDodge)
                 {
                     return;
@@ -169,11 +162,6 @@ namespace ValheimVRMod.Patches {
     [HarmonyPatch(typeof(ZInput), nameof(ZInput.GetJoyRightStickY))]
     class ZInput_GetJoyRightStickY_Patch {
 
-        private const float TOGGLE_RUN_SENSITIVITY = -0.85f;
-
-        public static bool togglingRun { get; private set; }
-        public static bool hasRunInput { get { return togglingRun; } }
-
         static void Postfix(ref float __result) {
             if (!VRControls.mainControlsActive)
             {
@@ -181,8 +169,6 @@ namespace ValheimVRMod.Patches {
             }
 
             var joystick = VRControls.instance.GetJoyRightStickY();
-
-            togglingRun = joystick < TOGGLE_RUN_SENSITIVITY;
 
             __result = __result + joystick;
         }
@@ -689,18 +675,14 @@ namespace ValheimVRMod.Patches {
         }
 
         // Run inputs are ignored on a hand that is scrolling with its laser pointer since the scroll chords may
-        // share the run stick. Without a binding, toggling run falls back to the right stick; holding run has no
-        // fallback.
+        // share the run stick.
         private static bool toggleRun()
         {
             if (LaserPointerChords.IsHeldWithoutLaserScroll(VRInputActions.valheim_HoldRun))
             {
                 return false;
             }
-            return VRInputActions.valheim_ToggleRun.activeBinding ?
-                LaserPointerChords.IsHeldWithoutLaserScroll(VRInputActions.valheim_ToggleRun) :
-                (ZInput_GetJoyRightStickY_Patch.togglingRun &&
-                    !LaserPointerChords.IsScrollingWithLaser(VRInputSource.RightHand));
+            return LaserPointerChords.IsHeldWithoutLaserScroll(VRInputActions.valheim_ToggleRun);
         }
 
         private static bool holdRun()
@@ -785,7 +767,6 @@ namespace ValheimVRMod.Patches {
             bool crouchToggleTriggered =
                 LaserPointerChords.IsHeldWithoutLaserScroll(VRInputActions.valheim_ToggleCrouch) && !lastUpdateCrouchInput;
             bool standupTriggered =
-                (ZInput_GetJoyRightStickY_Patch.hasRunInput && !LaserPointerChords.IsScrollingWithLaser(VRInputSource.RightHand)) ||
                 LaserPointerChords.IsHeldWithoutLaserScroll(VRInputActions.valheim_ToggleRun) ||
                 LaserPointerChords.IsHeldWithoutLaserScroll(VRInputActions.valheim_HoldRun);
             if (crouchToggleTriggered)
