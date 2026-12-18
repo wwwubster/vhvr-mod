@@ -35,7 +35,11 @@ namespace ValheimVRMod.Scripts.Block
             Vector3 hitPointAlongWeapon = weaponWield.physicsEstimator.transform.position + Vector3.Project(hitData.m_point - weaponWield.physicsEstimator.transform.position, LocalWeaponWield.weaponForward);
             Vector3 weaponVelocity = weaponWield.physicsEstimator.GetVelocityOfPoint(hitPointAlongWeapon);
 
-            if (VHVRConfig.UseRealisticBlock())
+            if (LocalWeaponWield.isCurrentlyTwoHanded() && !VHVRConfig.UseRealisticBlock())
+            {
+                _blocking = IsInTwoHandedBlockStance();
+            }
+            else if (VHVRConfig.UseRealisticBlock())
             {
                 bool blockWithAngle = 15 < angle && angle < 165;
                 bool blockWithSpeed = weaponVelocity.magnitude > MIN_PARRY_SPEED;
@@ -86,6 +90,22 @@ namespace ValheimVRMod.Scripts.Block
         private void SetParryState(float parrySpeed)
         {
             blockTimer = parrySpeed > MIN_PARRY_SPEED ? blockTimerParry : blockTimer = blockTimerNonParry;
+        }
+
+        // Raise a two-handed level horizontal and across your face to block
+        private static bool IsInTwoHandedBlockStance()
+        {
+            Camera head = VRPlayer.vrCam;
+            if (head == null)
+            {
+                return false;
+            }
+            Vector3 headForward = Vector3.ProjectOnPlane(head.transform.forward, Vector3.up).normalized;
+            Vector3 headToHands = (VRPlayer.leftHand.transform.position + VRPlayer.rightHand.transform.position) / 2 - head.transform.position;
+            bool isLevel = Mathf.Abs(Vector3.Dot(LocalWeaponWield.weaponForward, Vector3.up)) < 0.5f;
+            bool isSideToSide = Mathf.Abs(Vector3.Dot(LocalWeaponWield.weaponForward, headForward)) < 0.5f;
+            bool isInFrontOfFace = Vector3.Dot(headToHands, headForward) > 0.1f && headToHands.magnitude < 0.7f && headToHands.y > -0.35f && headToHands.y < 0.3f;
+            return isLevel && isSideToSide && isInFrontOfFace;
         }
     }
 }
