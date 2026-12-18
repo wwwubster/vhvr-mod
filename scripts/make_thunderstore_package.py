@@ -23,8 +23,8 @@ REPO = Path(__file__).resolve().parent.parent
 
 GAME_PROVIDED_ASSEMBLIES = {"UnityEngine.SpatialTracking.dll", "UnityEngine.XR.LegacyInputHelpers.dll"}
 
-UPSTREAM_PLUGIN_FILES = ["StreamingAssets/SteamVR/OpenVRSettings.asset"]
 UPSTREAM_GAME_DATA_FILES = [
+    "StreamingAssets/SteamVR/OpenVRSettings.asset",
     "Plugins/x86_64/XRSDKOpenVR.dll",
     "Plugins/x86_64/openvr_api.dll",
     "UnitySubsystems/XRSDKOpenVR/UnitySubsystemsManifest.json",
@@ -52,8 +52,6 @@ def stage_upstream_files(upstream_zip, plugins):
         for dll in (upstream_data / "Managed").glob("*.dll"):
             if dll.name not in GAME_PROVIDED_ASSEMBLIES and dll.name not in REPO_ASSEMBLIES:
                 copy(dll, plugins / dll.name)
-        for relative in UPSTREAM_PLUGIN_FILES:
-            copy(upstream_data / relative, plugins / Path(relative).relative_to("StreamingAssets"))
         for relative in UPSTREAM_GAME_DATA_FILES:
             copy(upstream_data / relative, plugins / "Valheim_Data" / relative)
 
@@ -70,7 +68,7 @@ def stage_repo_files(configuration, plugins):
         copy(bundles / name, plugins / name)
         copy(bundles / (name + ".manifest"), plugins / (name + ".manifest"))
     for binding in (REPO / "Unity" / "ValheimVR" / "Assets" / "StreamingAssets" / "SteamVR").glob("*.json"):
-        copy(binding, plugins / "SteamVR" / binding.name)
+        copy(binding, plugins / "Valheim_Data" / "StreamingAssets" / "SteamVR" / binding.name)
 
     openxr = REPO / "Unity" / "OpenXR"
     copy(openxr / "Managed" / "Unity.XR.OpenXR.dll", plugins / "Unity.XR.OpenXR.dll")
