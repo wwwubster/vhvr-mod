@@ -111,6 +111,7 @@ namespace ValheimVRMod.VRCore.UI
             {
                 checkRecenterPose(Time.unscaledDeltaTime);
                 MissingBindingsPrompt.Update(Time.unscaledDeltaTime);
+                updateMinimapScrollZoom();
             }
             if ((mainControlsActive && VRInputActions.valheim_ToggleInventory.GetStateDown(VRInputSource.Any)) ||
                 ZInput.GetButtonDown("Inventory") ||
@@ -320,6 +321,24 @@ namespace ValheimVRMod.VRCore.UI
             }
         }
 
+        // Continuous scrolling is allowed with the large map open, but not with minimap. Scrolling is disabled if no map is visible.
+        private void updateMinimapScrollZoom()
+        {
+            if (Minimap.IsOpen() || Minimap.instance == null || Minimap.instance.m_smallRoot == null ||
+                !Minimap.instance.m_smallRoot.activeInHierarchy)
+            {
+                return;
+            }
+            if (VRInputActions.valheim_ScrollUp.GetStateDown(VRInputSource.Any))
+            {
+                ZInput_GetButtonDown_Patch.EmulateButtonDown("MapZoomIn");
+            }
+            if (VRInputActions.valheim_ScrollDown.GetStateDown(VRInputSource.Any))
+            {
+                ZInput_GetButtonDown_Patch.EmulateButtonDown("MapZoomOut");
+            }
+        }
+
         private void updateAltMapZoomTimer(float deltaTime)
         {
             if (altMapZoomInHoldCountdown.HasValue)
@@ -344,7 +363,7 @@ namespace ValheimVRMod.VRCore.UI
 
             if (altMapZoomInHoldCountdown == null || altMapZoomInHoldCountdown <= -ALT_MAP_ZOOM_TIME_DELAY)
             {
-                if (getScrollButtonDirection() > 0)
+                if (Minimap.IsOpen() && getScrollButtonDirection() > 0)
                 {
                     GetButtonPatchUtils.Press("MapZoomIn");
                     altMapZoomInHoldCountdown = ALT_MAP_ZOOM_TIME_DELAY;
@@ -357,7 +376,7 @@ namespace ValheimVRMod.VRCore.UI
 
             if (altMapZoomOutHoldCountdown == null || altMapZoomOutHoldCountdown <= -ALT_MAP_ZOOM_TIME_DELAY)
             {
-                if (getScrollButtonDirection() < 0)
+                if (Minimap.IsOpen() && getScrollButtonDirection() < 0)
                 {
                     GetButtonPatchUtils.Press("MapZoomOut");
                     altMapZoomOutHoldCountdown = ALT_MAP_ZOOM_TIME_DELAY;
