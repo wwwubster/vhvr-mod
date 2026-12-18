@@ -489,4 +489,15 @@ namespace ValheimVRMod.Patches
             }
         }
     }
+
+    // SteamVR looks for actions.json and the default bindings in StreamingAssets, which mod managers can't install to.
+    [HarmonyPatch(typeof(Valve.VR.SteamVR_Input), nameof(Valve.VR.SteamVR_Input.GetActionsFileFolder))]
+    class SteamVRInputActionsFolderPatch
+    {
+        static bool Prefix(ref string __result)
+        {
+            __result = Path.Combine(VRAssetManager.PLUGIN_DIRECTORY, "SteamVR");
+            return false;
+        }
+    }
 }

@@ -16,6 +16,8 @@ namespace ValheimVRMod.Utilities
         private static readonly string CUSTOM_RESOURCES_ASSETBUNDLE_NAME = "vhvr_custom";
         private static readonly string STEAM_VR_SHADERS = "steamvr_shaders";
         private static readonly string AMPLIFY_SHADERS = "amplify_resources";
+        // Mod managers can only install into the plugin folder, so VHVR's data ships there instead of StreamingAssets.
+        public static readonly string PLUGIN_DIRECTORY = Path.GetDirectoryName(typeof(VRAssetManager).Assembly.Location);
         private static Dictionary<string, Object> _assets;
         private static bool initialized = false;
 
@@ -55,7 +57,7 @@ namespace ValheimVRMod.Utilities
 
         private static bool LoadAssets(string assetBundleName)
         {
-            string assetBundlePath = Path.Combine(Application.streamingAssetsPath,
+            string assetBundlePath = Path.Combine(PLUGIN_DIRECTORY,
                 assetBundleName);
             AssetBundle prefabAssetBundle = AssetBundle.LoadFromFile(assetBundlePath);
             if (prefabAssetBundle == null)
@@ -80,13 +82,13 @@ namespace ValheimVRMod.Utilities
         public static bool LoadSteamVRShaders()
         {
             LogDebug("Loading steamvr_shaders");
-            return VRBackend.Active.LoadShaders(Path.Combine(Application.streamingAssetsPath, STEAM_VR_SHADERS));
+            return VRBackend.Active.LoadShaders(Path.Combine(PLUGIN_DIRECTORY, STEAM_VR_SHADERS));
         }
 
         public static bool LoadAmplifyShaders()
         {
             LogDebug("Loading Amplify Occlusion shaders");
-            return VRBackend.Active.LoadShaders(Path.Combine(Application.streamingAssetsPath, AMPLIFY_SHADERS));
+            return VRBackend.Active.LoadShaders(Path.Combine(PLUGIN_DIRECTORY, AMPLIFY_SHADERS));
         }
 
         /**

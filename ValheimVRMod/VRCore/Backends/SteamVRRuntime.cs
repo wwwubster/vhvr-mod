@@ -88,7 +88,7 @@ namespace ValheimVRMod.VRCore.Backends
                 return false;
             }
 
-            ApplicationManifestHelper.UpdateManifest(Path.Combine(Application.streamingAssetsPath, "valheim.vrmanifest"),
+            ApplicationManifestHelper.UpdateManifest(Path.Combine(VRAssetManager.PLUGIN_DIRECTORY, "valheim.vrmanifest"),
                                                     "steam.app.892970",
                                                     "https://steamcdn-a.akamaihd.net/steam/apps/892970/header.jpg",
                                                     "Valheim VR",
@@ -112,7 +112,7 @@ namespace ValheimVRMod.VRCore.Backends
 
         private XRGeneralSettings LoadXRSettingsFromAssetBundle()
         {
-            string xrManagerAssetPath = Path.Combine(Application.streamingAssetsPath, "xrmanager");
+            string xrManagerAssetPath = Path.Combine(VRAssetManager.PLUGIN_DIRECTORY, "xrmanager");
             LogDebug("Loading XR Settings from AssetBundle: " + xrManagerAssetPath);
             var assetBundle = AssetBundle.LoadFromFile(xrManagerAssetPath);
             foreach (var a in assetBundle.LoadAllAssets())
