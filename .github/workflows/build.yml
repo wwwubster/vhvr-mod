@@ -46,7 +46,7 @@ jobs:
         run: |
           curl -sSfL -o ci/vhvr.zip "$UPSTREAM_ZIP_URL"
           mkdir -p ci/upstream Unity/build/ValheimVR_Data/Managed
-          unzip -q ci/vhvr.zip -d ci/upstream
+          python -m zipfile -e ci/vhvr.zip ci/upstream
           cp ci/upstream/Valheim_Data/Managed/*.dll Unity/build/ValheimVR_Data/Managed/
           cp ci/common/Valheim/valheim_Data/Managed/UnityEngine.UI.dll Unity/build/ValheimVR_Data/Managed/
 
