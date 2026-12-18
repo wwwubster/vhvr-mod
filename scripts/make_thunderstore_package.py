@@ -5,7 +5,7 @@ VHVR files are put into plugins, and then loaded into the game folder on the fir
 
 Files built by the Unity project (Unity/ValheimVR) are copied from an upstream VHVR release zip.
 
-Usage: make_thunderstore_package.py --upstream-zip vhvr.zip [--configuration Debug] [--out VHVR.zip]
+Usage: make_thunderstore_package.py --upstream-zip vhvr.zip [--configuration Debug] [--out VHVR.zip] [--version 0.12.0]
 """
 
 import argparse
@@ -76,16 +76,16 @@ def stage_repo_files(configuration, plugins):
         copy(openxr / relative, plugins / "Valheim_Data" / relative)
 
 
-def stage_package_metadata(package):
+def stage_package_metadata(package, version):
     manifest = {
-        "name": "VHVR",
-        "version_number": plugin_version(),
+        "name": "VHVR_Fork",
+        "version_number": version,
         "website_url": "https://github.com/wwwubster/vhvr-mod",
         "description": "Valheim VR mod.",
         "dependencies": ["denikson-BepInExPack_Valheim-5.4.2360"],
     }
     (package / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    copy(REPO / "VRTwoHandedCombatFix" / "icon.png", package / "icon.png")
+    copy(REPO / "packaging" / "icon.png", package / "icon.png")
     copy(REPO / "README.md", package / "README.md")
 
 
@@ -94,6 +94,7 @@ def main():
     parser.add_argument("--upstream-zip", required=True, type=Path, help="An upstream VHVR release vhvr.zip.")
     parser.add_argument("--configuration", default="Debug", help="The build configuration to package.")
     parser.add_argument("--out", default=REPO / "VHVR.zip", type=Path, help="The package zip to write.")
+    parser.add_argument("--version", default=plugin_version(), help="The package version.")
     args = parser.parse_args()
 
     with tempfile.TemporaryDirectory() as staging:
@@ -101,7 +102,7 @@ def main():
         plugins = package / "plugins"
         stage_upstream_files(args.upstream_zip, plugins)
         stage_repo_files(args.configuration, plugins)
-        stage_package_metadata(package)
+        stage_package_metadata(package, args.version)
         args.out.unlink(missing_ok=True)
         shutil.make_archive(str(args.out.with_suffix("")), "zip", package)
     print("Wrote " + str(args.out))

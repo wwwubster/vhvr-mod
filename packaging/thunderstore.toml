@@ -1,0 +1,20 @@
+[config]
+schemaVersion = "0.0.1"
+
+[package]
+namespace = "wwwubster"
+name = "VHVR_Fork"
+versionNumber = "0.0.0"
+description = "Valheim VR mod."
+websiteUrl = "https://github.com/wwwubster/vhvr-mod"
+containsNsfwContent = false
+
+[package.dependencies]
+denikson-BepInExPack_Valheim = "5.4.2360"
+
+[publish]
+repository = "https://thunderstore.io"
+communities = ["valheim"]
+
+[publish.categories]
+valheim = ["mods", "client-side", "ai-generated"]
