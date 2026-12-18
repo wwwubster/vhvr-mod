@@ -202,7 +202,7 @@ namespace ValheimVRMod.Scripts {
 
         protected override bool TemporaryDisableTwoHandedWield()
         {
-            return crossbowMorphManager.isPulling || crossbowMorphManager.IsHandClosePullStart();
+            return crossbowMorphManager.isPulling || crossbowMorphManager.IsHandClosePullStart() || crossbowMorphManager.isHoldingBolt();
         }
 
         // The frame IsPullingTrigger() last reported a pull, so a single physical pull is reported at most once
