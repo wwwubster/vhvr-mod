@@ -55,11 +55,10 @@ namespace ValheimVRMod.Scripts
 
         private void OnRenderObject()
         {
-            // Letting go of the grip, wielding the weapon with both hands, or any laser pointer coming up all
+            // Wielding the weapon with both hands, or any laser pointer coming up, both
             // cancel an ongoing preparation rather than throw: throwing is disabled outright while a pointer is
             // active, regardless of whether Use and LeftClick happen to share a button.
-            if (!VRInputActions.valheim_Grab.GetState(VRPlayer.mainWeaponHandInputSource) ||
-                LocalWeaponWield.isCurrentlyTwoHanded() ||
+            if (LocalWeaponWield.isCurrentlyTwoHanded() ||
                 LaserPointerChords.IsLaserActiveFor(VRInputSource.Any))
             {
                 if (isAiming)
