@@ -70,6 +70,8 @@ namespace ValheimVRMod
         {
             HarmonyPatcher.DoPatching();
 
+            bool restartNeeded = GameDataInstaller.CopyChangedFiles();
+
             bool assetsInitialized = VRAssetManager.Initialize();
             if (!assetsInitialized)
             {
@@ -85,6 +87,13 @@ namespace ValheimVRMod
             if (!assetsInitialized)
             {
                 FallBackToFlatScreenMode();
+                return;
+            }
+
+            if (restartNeeded)
+            {
+                FallBackToFlatScreenMode();
+                StartCoroutine(ShowRestartPopup());
                 return;
             }
 
@@ -154,6 +163,16 @@ namespace ValheimVRMod
                 DontDestroyOnLoad(BhapticsTactsuit);
                 BhapticsTactsuit.AddComponent<BhapticsTactsuit>();
             }
+        }
+
+        private IEnumerator ShowRestartPopup()
+        {
+            yield return new WaitUntil(UnifiedPopup.IsAvailable);
+            UnifiedPopup.Push(new WarningPopup(
+                "Valheim VR",
+                "VR files were installed into the game folder. Restart Valheim to play in VR.",
+                UnifiedPopup.Pop,
+                localizeText: false));
         }
 
 #if DEBUG
