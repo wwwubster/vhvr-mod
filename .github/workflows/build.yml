@@ -35,6 +35,8 @@ jobs:
         run: |
           Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile ci-steamcmd.zip
           Expand-Archive ci-steamcmd.zip -DestinationPath ci\steamcmd
+          # Dummy run to set up steam
+          & ci\steamcmd\steamcmd.exe +quit
           & ci\steamcmd\steamcmd.exe +force_install_dir "$PWD\ci\server" +login anonymous +app_update 896660 validate +quit
           New-Item -ItemType Directory -Force ci\common\Valheim\valheim_Data | Out-Null
           Copy-Item -Recurse ci\server\valheim_server_Data\Managed ci\common\Valheim\valheim_Data\Managed
