@@ -1,0 +1,75 @@
+name: Publish release to Thunderstore
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, e.g. v0.13.1
+        required: true
+      dry_run:
+        description: Prepare the package without uploading it
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-thunderstore
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - name: Download the release zip and release notes
+        run: |
+          mkdir release
+          gh release download "$TAG" --pattern 'VHVR_Fork-*.zip' --dir release
+          test "$(ls release | wc -l)" -eq 1
+          mv release/*.zip release.zip
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > releases.json
+
+      - name: Add the README and changelog
+        run: |
+          python3 scripts/prepare_thunderstore_upload.py --zip release.zip --tag "$TAG" \
+            --releases releases.json --readme packaging/README.md --out upload.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thunderstore-package
+          path: upload.zip
+
+      - name: Check whether the version is already on Thunderstore
+        id: existing
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            "https://thunderstore.io/api/experimental/package/wwwubster/VHVR_Fork/${TAG#v}/")
+          echo "Thunderstore returned $status"
+          case "$status" in
+            200) echo "publish=false" >> "$GITHUB_OUTPUT" ;;
+            404) echo "publish=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish
+        if: steps.existing.outputs.publish == 'true' && (github.event_name == 'release' || !inputs.dry_run)
+        env:
+          TCLI_AUTH_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          test -n "$TCLI_AUTH_TOKEN" || { echo "::error::THUNDERSTORE_TOKEN is not set"; exit 1; }
+          dotnet tool install --global tcli --version 0.2.4
+          tcli publish --config-path packaging/thunderstore.toml --file upload.zip
