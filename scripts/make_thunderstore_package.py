@@ -82,7 +82,7 @@ def stage_package_metadata(package, version):
         "name": "VHVR_Fork",
         "version_number": version,
         "website_url": "https://github.com/wwwubster/vhvr-mod",
-        "description": "Valheim VR mod.",
+        "description": "Fork of VHVR (Valheim VR) based on 0.12.0: improved two-handed grip & face block, toggle grip, staff charging, trigger throw/secondary, crossbow grab fix, pickaxe/ship/map fixes, and full Thunderstore install.",
         "dependencies": ["denikson-BepInExPack_Valheim-5.4.2360"],
     }
     (package / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
