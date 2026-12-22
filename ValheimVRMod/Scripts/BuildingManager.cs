@@ -36,6 +36,7 @@ namespace ValheimVRMod.Scripts
         private LineRenderer snapLine;
         private float snapTimer;
         private bool isExclusiveSnap;
+        private int snapPointsManualSnapPoint;
 
         //Precision Mode
         private bool isFreeMode = false;
@@ -760,9 +761,11 @@ namespace ValheimVRMod.Scripts
             pieceOnHand = onHand;
             if (VHVRConfig.AdvancedBuildingMode())
                 onHand.transform.rotation = advRotationGhostObject.transform.rotation;
-            if (lastSnapTransform && pieceOnHand && (lastSnapDirection != pieceOnHand.transform.localRotation || VRControls.instance.getClickModifier() != isExclusiveSnap))
+            if (lastSnapTransform && pieceOnHand && (lastSnapDirection != pieceOnHand.transform.localRotation || VRControls.instance.getClickModifier() != isExclusiveSnap ||
+                Player.m_localPlayer.m_manualSnapPoint != snapPointsManualSnapPoint))
             {
                 isExclusiveSnap = VRControls.instance.getClickModifier();
+                snapPointsManualSnapPoint = Player.m_localPlayer.m_manualSnapPoint;
                 snapPointer.SetActive(true);
                 lastSnapDirection = pieceOnHand.transform.localRotation;
                 UpdateSnapPointCollider(pieceOnHand, lastSnapTransform);
@@ -984,6 +987,11 @@ namespace ValheimVRMod.Scripts
             }
             var aimedPoints = pieceParent.transform;
             var onHandSnapPoints = GetSelectedSnapPoints(onHandPoints);
+            int manualSnapPoint = Player.m_localPlayer.m_manualSnapPoint;
+            if (manualSnapPoint >= 0 && manualSnapPoint < onHandSnapPoints.Count)
+            {
+                onHandSnapPoints = new List<Transform> { onHandSnapPoints[manualSnapPoint] };
+            }
             if (onHandSnapPoints.Count == 0)
             {
                 return;

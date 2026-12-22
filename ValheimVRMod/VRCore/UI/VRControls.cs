@@ -111,6 +111,7 @@ namespace ValheimVRMod.VRCore.UI
             {
                 checkRecenterPose(Time.unscaledDeltaTime);
                 MissingBindingsPrompt.Update(Time.unscaledDeltaTime);
+                updateSnapPointCycling();
                 updateMinimapScrollZoom();
                 if (inPlaceMode() && !Hud.IsPieceSelectionVisible())
                 {
@@ -325,11 +326,12 @@ namespace ValheimVRMod.VRCore.UI
             }
         }
 
-        // Continuous scrolling is allowed with the large map open, but not with minimap. Scrolling is disabled if no map is visible.
+        // Continuous scrolling is allowed with the large map open, but not with minimap. Scrolling is disabled if no map is visible,
+        // or while it cycles the snap point of the build piece.
         private void updateMinimapScrollZoom()
         {
             if (Minimap.IsOpen() || Minimap.instance == null || Minimap.instance.m_smallRoot == null ||
-                !Minimap.instance.m_smallRoot.activeInHierarchy)
+                !Minimap.instance.m_smallRoot.activeInHierarchy || snapPointControlsActive())
             {
                 return;
             }
@@ -1009,6 +1011,28 @@ namespace ValheimVRMod.VRCore.UI
         {
             return mainActionSet.IsActive() && inPlaceMode() && !Hud.IsPieceSelectionVisible() &&
                 !PlantEasilyGridControls.isActive;
+        }
+
+        private void updateSnapPointCycling()
+        {
+            if (!snapPointControlsActive())
+            {
+                return;
+            }
+            if (VRInputActions.valheim_ScrollUp.GetStateDown(VRInputSource.Any))
+            {
+                ZInput_GetButtonDown_Patch.EmulateButtonDown("TabRight");
+            }
+            if (VRInputActions.valheim_ScrollDown.GetStateDown(VRInputSource.Any))
+            {
+                ZInput_GetButtonDown_Patch.EmulateButtonDown("TabLeft");
+            }
+        }
+
+        private bool snapPointControlsActive()
+        {
+            return mainActionSet.IsActive() && inPlaceMode() && hasPlacementGhost() &&
+                !Hud.IsPieceSelectionVisible() && !VRPlayer.IsClickableGuiOpen;
         }
 
         private bool InRemovePieceContext()
