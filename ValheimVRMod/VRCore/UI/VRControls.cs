@@ -112,6 +112,10 @@ namespace ValheimVRMod.VRCore.UI
                 checkRecenterPose(Time.unscaledDeltaTime);
                 MissingBindingsPrompt.Update(Time.unscaledDeltaTime);
                 updateMinimapScrollZoom();
+                if (inPlaceMode() && !Hud.IsPieceSelectionVisible())
+                {
+                    PlantEasilyGridControls.Update();
+                }
             }
             if ((mainControlsActive && VRInputActions.valheim_ToggleInventory.GetStateDown(VRInputSource.Any)) ||
                 ZInput.GetButtonDown("Inventory") ||
@@ -993,10 +997,12 @@ namespace ValheimVRMod.VRCore.UI
         }
 
         // Whether the piece rotation buttons apply: there is nothing to rotate while the build menu is open, where
-        // the buttons they are bound to by default (right grip + right stick) scroll instead.
+        // the buttons they are bound to by default (right grip + right stick) scroll instead. While PlantEasily's grid
+        // controls are held, the buttons resize the grid instead.
         private bool pieceRotationControlsActive()
         {
-            return mainActionSet.IsActive() && inPlaceMode() && !Hud.IsPieceSelectionVisible();
+            return mainActionSet.IsActive() && inPlaceMode() && !Hud.IsPieceSelectionVisible() &&
+                !PlantEasilyGridControls.isActive;
         }
 
         private bool InRemovePieceContext()
