@@ -278,13 +278,13 @@ namespace ValheimVRMod.Scripts {
 
             if (isPullingTrigger && EquipScript.IsGrapplingHook(weapon) && !string.IsNullOrEmpty(weapon.m_shared.m_secondaryAttack?.m_attackAnimation))
             {
-                // In VR the hook stays deployed by default (vanilla's secondary attack); holding the other hand's
-                // trigger while firing shoots and retracts instead (vanilla's primary attack). When firing one-handed,
+                // In VR the hook pulls the player in by default (vanilla's primary attack); holding the other hand's
+                // trigger while firing leaves it attached instead (vanilla's secondary attack). When firing one-handed,
                 // holding the firing hand's grip does the same so the other hand isn't needed.
-                bool useRetractingAttack = isFiringOneHanded ?
+                bool useAnchoringAttack = isFiringOneHanded ?
                     VRInputActions.valheim_Grab.GetState(VRPlayer.mainWeaponHandInputSource) :
                     VRInputActions.valheim_Use.GetState(instance.OtherHandInputSource);
-                useSecondaryAttack = !useRetractingAttack;
+                useSecondaryAttack = useAnchoringAttack;
             }
             
             return isPullingTrigger;

@@ -1227,8 +1227,8 @@ namespace ValheimVRMod.Utilities
                 "OneHandedBow",
                 false,
                 "Accessibility feature that allows operating bows and crossbows with the dominant hand alone. " +
-                "With the grappling hook, releasing the trigger shoots the hook and leaves it attached, releasing it while holding grip " +
-                "shoots and retracts it instead, and pressing grip lets go of an attached hook");
+                "With the grappling hook, releasing the trigger shoots the hook and pulls you in, releasing it while holding grip " +
+                "leaves it attached instead, and pressing grip lets go of an attached hook");
             blockingType = config.Bind("Motion Control",
                                         "BlockingType",
                                         "Gesture",
