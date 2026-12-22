@@ -574,6 +574,12 @@ namespace ValheimVRMod.VRCore.UI
 
         public bool GetButton(string zinput)
         {
+            // Vanilla crafts several items at once while AltPlace (shift) is held. In VR, use the Split Stack command for multi-craft.
+            if (zinput == "AltPlace")
+            {
+                return mainActionSet.IsActive() && InventoryGui.IsVisible() &&
+                    VRInputActions.valheim_SplitStack.GetState(VRInputSource.Any);
+            }
             if (!mainActionSet.IsActive() || ignoredZInputs.Contains(zinput))
             {
                 return false;

@@ -1,5 +1,6 @@
 using ValheimVRMod.VRCore.Backends;
 using UnityEngine;
+using UnityEngine.UI;
 using ValheimVRMod.Utilities;
 using ValheimVRMod.VRCore;
 
@@ -10,7 +11,8 @@ namespace ValheimVRMod.VRCore.UI
      * - AddMapPin adds a pin on the large map. It is chorded with the left click.
      * - DiscardItem moves the inventory item under the pointer to the open container (or back from it), or drops it
      *   when no container is open. It is chorded with the left click.
-     * - SplitStack splits the inventory item stack under the pointer. It is chorded with the left click.
+     * - SplitStack splits the inventory item stack under the pointer, or crafts several items at once over the
+     *   craft button. It is chorded with the left click.
      * - MiddleClick is sent to the GUI as a middle mouse button (see VRGUI), which vanilla uses to ping on the map,
      *   favorite a build piece and delete a favorite category. It is chorded with the right click.
      *
@@ -157,6 +159,10 @@ namespace ValheimVRMod.VRCore.UI
                 if (isChordDown(VRInputActions.valheim_SplitStack, ref lastSplitStackFrame))
                 {
                     VRGUI.SelectHoveredInventoryItem(InventoryGrid.Modifier.Split);
+                    if (isPointerOverCraftButton())
+                    {
+                        InventoryGui.instance.m_craftButton.onClick.Invoke();
+                    }
                 }
                 if (VRInputActions.valheim_MiddleClick.GetState(VRInputSource.Any))
                 {
@@ -265,6 +271,23 @@ namespace ValheimVRMod.VRCore.UI
             var canvas = map.GetComponentInParent<Canvas>();
             var camera = canvas == null ? null : canvas.rootCanvas.worldCamera;
             return RectTransformUtility.RectangleContainsScreenPoint(map, SoftwareCursor.simulatedMousePosition, camera);
+        }
+
+        private static bool isPointerOverCraftButton()
+        {
+            if (!InventoryGui.IsVisible() || InventoryGui.instance.m_craftButton == null)
+            {
+                return false;
+            }
+            Button craftButton = InventoryGui.instance.m_craftButton;
+            if (!craftButton.gameObject.activeInHierarchy || !craftButton.interactable)
+            {
+                return false;
+            }
+            var rect = (RectTransform)craftButton.transform;
+            var canvas = rect.GetComponentInParent<Canvas>();
+            var camera = canvas == null ? null : canvas.rootCanvas.worldCamera;
+            return RectTransformUtility.RectangleContainsScreenPoint(rect, SoftwareCursor.simulatedMousePosition, camera);
         }
 
         // A click that was pressed before its chord completed has already reached the map. Without resetting this,
