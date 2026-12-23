@@ -12,7 +12,7 @@ using static ValheimVRMod.Utilities.LogUtils;
 
 namespace ValheimVRMod
 {
-    [BepInPlugin("org.bepinex.plugins.valheimvrmod", "ValheimVR Mod", "0.13.2")]
+    [BepInPlugin("org.bepinex.plugins.valheimvrmod", "ValheimVR Mod", "0.13.3")]
     [BepInDependency("org.bepinex.plugins.vhvrdllmanager")]
     public class ValheimVRMod : BaseUnityPlugin
     {
