@@ -166,7 +166,7 @@ namespace ValheimVRMod
 
         private IEnumerator ShowRestartPopup()
         {
-            yield return new WaitUntil(UnifiedPopup.IsAvailable);
+            yield return new WaitUntil(() => FejdStartup.instance != null && UnifiedPopup.IsAvailable());
             UnifiedPopup.Push(new WarningPopup(
                 "Valheim VR",
                 "VR files were installed into the game folder. Restart Valheim to play in VR.",
