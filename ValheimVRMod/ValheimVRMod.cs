@@ -13,6 +13,7 @@ using static ValheimVRMod.Utilities.LogUtils;
 namespace ValheimVRMod
 {
     [BepInPlugin("org.bepinex.plugins.valheimvrmod", "ValheimVR Mod", "0.13.2")]
+    [BepInDependency("org.bepinex.plugins.vhvrdllmanager")]
     public class ValheimVRMod : BaseUnityPlugin
     {
 
@@ -70,8 +71,6 @@ namespace ValheimVRMod
         {
             HarmonyPatcher.DoPatching();
 
-            bool restartNeeded = GameDataInstaller.CopyChangedFiles();
-
             bool assetsInitialized = VRAssetManager.Initialize();
             if (!assetsInitialized)
             {
@@ -90,7 +89,7 @@ namespace ValheimVRMod
                 return;
             }
 
-            if (restartNeeded)
+            if (VHVR.DllManager.DllManagerPlugin.restartNeeded)
             {
                 FallBackToFlatScreenMode();
                 StartCoroutine(ShowRestartPopup());

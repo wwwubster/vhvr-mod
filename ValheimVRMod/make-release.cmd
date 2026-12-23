@@ -1,5 +1,6 @@
 if not exist  "%GAME_DIR%BepInEx\plugins" mkdir  "%GAME_DIR%BepInEx\plugins"
 copy "%TARGET_PATH%" "%GAME_DIR%BepInEx\plugins"
+copy "%SOLUTION_DIR%VHVR.DllManager\bin\%CONFIGURATION_NAME%\net46\VHVR.DllManager.dll" "%GAME_DIR%BepInEx\plugins"
 if not exist "%GAME_DIR%BepInEx\plugins\bHaptics" mkdir "%GAME_DIR%BepInEx\plugins\bHaptics"
 Xcopy /Y /E /I "%SOLUTION_DIR%bHaptics" "%GAME_DIR%BepInEx\plugins\bHaptics"
 if not exist "%GAME_DIR%Valheim_Data\Managed" mkdir "%GAME_DIR%Valheim_Data\Managed"
@@ -53,6 +54,7 @@ if not exist "%SOLUTION_DIR%ValheimVRMod\release" mkdir "%SOLUTION_DIR%ValheimVR
 if not exist "%SOLUTION_DIR%ValheimVRMod\release\BepInEx" mkdir "%SOLUTION_DIR%ValheimVRMod\release\BepInEx"
 if not exist "%SOLUTION_DIR%ValheimVRMod\release\BepInEx\plugins" mkdir  "%SOLUTION_DIR%ValheimVRMod\release\BepInEx\plugins"
 copy "%TARGET_PATH%" "%SOLUTION_DIR%ValheimVRMod\release\BepInEx\plugins"
+copy "%SOLUTION_DIR%VHVR.DllManager\bin\%CONFIGURATION_NAME%\net46\VHVR.DllManager.dll" "%SOLUTION_DIR%ValheimVRMod\release\BepInEx\plugins"
 if not exist "%GAME_DIR%BepInEx\plugins\bHaptics" mkdir "%GAME_DIR%BepInEx\plugins\bHaptics"
 Xcopy /Y /E /I "%SOLUTION_DIR%bHaptics" "%SOLUTION_DIR%ValheimVRMod\release\BepInEx\plugins\bHaptics"
 

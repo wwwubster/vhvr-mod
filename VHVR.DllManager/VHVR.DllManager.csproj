@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Copies the files Unity needs for VR into the game's data folder. Apart from ValheimVRMod.dll so that it can be its own
+    Thunderstore package, which rarely needs an update. Built by ValheimVRMod.csproj.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net46</TargetFramework>
+    <AssemblyName>VHVR.DllManager</AssemblyName>
+    <RootNamespace>VHVR.DllManager</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- make_thunderstore_package.py compares the DLL with the released one, and debug info would change it on every commit. -->
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" />
+    <PackageReference Include="UnityEngine.Modules" Version="2020.3.45" />
+  </ItemGroup>
+</Project>

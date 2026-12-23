@@ -157,6 +157,9 @@
       <HintPath>..\Unity\build\ValheimVR_Data\Managed\Valve.Newtonsoft.Json.dll</HintPath>
     </Reference>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VHVR.DllManager\VHVR.DllManager.csproj" Private="false" />
+  </ItemGroup>
   <Target Name="BuildVHVROpenXR" BeforeTargets="ResolveAssemblyReferences">
     <!-- Restored on its own (a fresh evaluation), as an SDK project must be before it is built. -->
     <MSBuild Projects="..\VHVR.OpenXR\VHVR.OpenXR.csproj" Targets="Restore" Properties="Configuration=$(Configuration);CommonDir=$(CommonDir);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
