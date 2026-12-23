@@ -32,9 +32,8 @@ copy "%SOLUTION_DIR%Unity\OpenXR\Plugins\x86_64\openxr_loader.dll" "%GAME_DIR%Va
 if not exist "%GAME_DIR%Valheim_Data\UnitySubsystems\UnityOpenXR" mkdir "%GAME_DIR%Valheim_Data\UnitySubsystems\UnityOpenXR"
 copy "%SOLUTION_DIR%Unity\OpenXR\UnitySubsystems\UnityOpenXR\UnitySubsystemsManifest.json" "%GAME_DIR%Valheim_Data\UnitySubsystems\UnityOpenXR"
 
-if not exist  "%GAME_DIR%Valheim_Data\StreamingAssets\SteamVR" mkdir  "%GAME_DIR%Valheim_Data\StreamingAssets\SteamVR"
-Xcopy /Y /E /I "%SOLUTION_DIR%Unity\build\ValheimVR_Data\StreamingAssets\SteamVR"  "%GAME_DIR%Valheim_Data\StreamingAssets\SteamVR"
-copy /Y "%SOLUTION_DIR%Unity\ValheimVR\Assets\StreamingAssets\SteamVR\*.json" "%GAME_DIR%Valheim_Data\StreamingAssets\SteamVR"
+if not exist "%GAME_DIR%BepInEx\plugins\SteamVR" mkdir "%GAME_DIR%BepInEx\plugins\SteamVR"
+copy /Y "%SOLUTION_DIR%Unity\ValheimVR\Assets\StreamingAssets\SteamVR\*.json" "%GAME_DIR%BepInEx\plugins\SteamVR"
 
 if not exist "%GAME_DIR%Valheim_Data\StreamingAssets" mkdir "%GAME_DIR%Valheim_Data\StreamingAssets"
 copy  "%SOLUTION_DIR%Unity\ValheimVR\Assets\AssetBundles\AssetBundles"  "%GAME_DIR%Valheim_Data\StreamingAssets"
@@ -91,9 +90,8 @@ if not exist "%SOLUTION_DIR%ValheimVRMod\release\Valheim_Data\UnitySubsystems\Un
 copy "%SOLUTION_DIR%Unity\OpenXR\UnitySubsystems\UnityOpenXR\UnitySubsystemsManifest.json" "%SOLUTION_DIR%ValheimVRMod\release\Valheim_Data\UnitySubsystems\UnityOpenXR"
 
 if not exist "%SOLUTION_DIR%ValheimVRMod\release\Valheim_Data\StreamingAssets" mkdir "%SOLUTION_DIR%ValheimVRMod\release\Valheim_Data\StreamingAssets"
-if not exist "%SOLUTION_DIR%ValheimVRMod\release\Valheim_Data\StreamingAssets\SteamVR" mkdir  "%SOLUTION_DIR%ValheimVRMod\release\Valheim_Data\StreamingAssets\SteamVR"
-Xcopy /Y /E /I "%SOLUTION_DIR%Unity\build\ValheimVR_Data\StreamingAssets\SteamVR"  "%SOLUTION_DIR%ValheimVRMod\release\Valheim_Data\StreamingAssets\SteamVR"
-copy /Y "%SOLUTION_DIR%Unity\ValheimVR\Assets\StreamingAssets\SteamVR\*.json" "%SOLUTION_DIR%ValheimVRMod\release\Valheim_Data\StreamingAssets\SteamVR"
+if not exist "%SOLUTION_DIR%ValheimVRMod\release\BepInEx\plugins\SteamVR" mkdir "%SOLUTION_DIR%ValheimVRMod\release\BepInEx\plugins\SteamVR"
+copy /Y "%SOLUTION_DIR%Unity\ValheimVR\Assets\StreamingAssets\SteamVR\*.json" "%SOLUTION_DIR%ValheimVRMod\release\BepInEx\plugins\SteamVR"
 
 copy  "%SOLUTION_DIR%Unity\ValheimVR\Assets\AssetBundles\AssetBundles"  "%SOLUTION_DIR%ValheimVRMod\release\Valheim_Data\StreamingAssets"
 copy  "%SOLUTION_DIR%Unity\ValheimVR\Assets\AssetBundles\AssetBundles.manifest"  "%SOLUTION_DIR%ValheimVRMod\release\Valheim_Data\StreamingAssets"

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using HarmonyLib;
 using Unity.XR.OpenVR;
 using Valve.VR;
@@ -20,6 +21,17 @@ namespace ValheimVRMod.Patches
         public static bool Prefix(ref bool __result)
         {
             __result = true;
+            return false;
+        }
+    }
+
+    // Custom path for SteamVR actions.json and default bindings, accessible by Thunderstore MM
+    [HarmonyPatch(typeof(SteamVR_Input), nameof(SteamVR_Input.GetActionsFileFolder))]
+    class SteamVR_Input_GetActionsFileFolder_Patch
+    {
+        public static bool Prefix(ref string __result)
+        {
+            __result = Path.Combine(VRAssetManager.PLUGIN_DIRECTORY, "SteamVR");
             return false;
         }
     }

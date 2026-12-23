@@ -1,6 +1,6 @@
 # VHVR DLL Manager
 
-Lightweight utility used to install missing DLLs and SteamVR configs that [VHVR Fork](https://thunderstore.io/c/valheim/p/wwwubster/VHVR_Fork/) needs to run Valheim in VR.
+Lightweight utility used to install missing DLLs that [VHVR Fork](https://thunderstore.io/c/valheim/p/wwwubster/VHVR_Fork/) needs to run Valheim in VR.
 
 ## What it does
 
@@ -10,7 +10,6 @@ Unity only loads VR plugins from the game's `valheim_Data` folder, which Thunder
 
 - `Plugins/x86_64`: `openvr_api.dll`, `XRSDKOpenVR.dll`, `openxr_loader.dll`, `UnityOpenXR.dll`
 - `UnitySubsystems`: the manifests for `XRSDKOpenVR` and `UnityOpenXR`
-- `StreamingAssets/SteamVR`: the OpenVR settings and the default SteamVR bindings
 
 ## Uninstalling
 

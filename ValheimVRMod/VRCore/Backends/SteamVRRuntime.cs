@@ -7,6 +7,7 @@ using Valve.VR;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using UnityEngine.XR.Management;
 using ValheimVRMod.Utilities;
 
@@ -131,11 +132,13 @@ namespace ValheimVRMod.VRCore.Backends
 
         private bool InitializeXRSDKLoaders(XRManagerSettings managerSettings)
         {
+            SetOpenVRPluginSettings();
             if (!XRManagementHelper.InitializeLoaders(managerSettings))
             {
                 return false;
             }
             xrSdkInitialized = true;
+            SteamVR_Input.IdentifyActionsFile();
             UpdateMirrorViewMode();
             return true;
         }
@@ -254,6 +257,31 @@ namespace ValheimVRMod.VRCore.Backends
             LogDebug("  previewHandRight: " + settings.previewHandRight);
             LogDebug("  steamVRInputPath: " + settings.steamVRInputPath);
         }
+
+        // Informs Unity's OpenVR plugin that Valheim should be started as a VR app, replacing OpenVRSettings.asset.
+        private static void SetOpenVRPluginSettings()
+        {
+            SetUserDefinedSettings(new OpenVRPluginSettings
+            {
+                stereoRenderingMode = (ushort)OpenVRSettings.StereoRenderingModes.MultiPass,
+                initializationType = (ushort)OpenVRSettings.InitializationTypes.Scene,
+                mirrorViewMode = (ushort)OpenVRSettings.MirrorViewModes.Right,
+            });
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct OpenVRPluginSettings
+        {
+            public ushort stereoRenderingMode;
+            public ushort initializationType;
+            public ushort mirrorViewMode;
+            [MarshalAs(UnmanagedType.LPStr)] public string editorAppKey;
+            [MarshalAs(UnmanagedType.LPStr)] public string actionManifestPath;
+            [MarshalAs(UnmanagedType.LPStr)] public string applicationName;
+        }
+
+        [DllImport("XRSDKOpenVR")]
+        private static extern void SetUserDefinedSettings(OpenVRPluginSettings settings);
 
         private void PrintOpenVRSettings()
         {

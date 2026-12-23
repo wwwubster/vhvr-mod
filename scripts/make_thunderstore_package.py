@@ -34,7 +34,6 @@ BEPINEX = "denikson-BepInExPack_Valheim-5.4.2360"
 GAME_PROVIDED_ASSEMBLIES = {"UnityEngine.SpatialTracking.dll", "UnityEngine.XR.LegacyInputHelpers.dll"}
 
 UPSTREAM_GAME_DATA_FILES = [
-    "StreamingAssets/SteamVR/OpenVRSettings.asset",
     "Plugins/x86_64/XRSDKOpenVR.dll",
     "Plugins/x86_64/openvr_api.dll",
     "UnitySubsystems/XRSDKOpenVR/UnitySubsystemsManifest.json",
@@ -80,7 +79,7 @@ def stage_repo_files(configuration, plugins, dll_manager_plugins):
         copy(bundles / name, plugins / name)
         copy(bundles / (name + ".manifest"), plugins / (name + ".manifest"))
     for binding in (REPO / "Unity" / "ValheimVR" / "Assets" / "StreamingAssets" / "SteamVR").glob("*.json"):
-        copy(binding, dll_manager_plugins / "Valheim_Data" / "StreamingAssets" / "SteamVR" / binding.name)
+        copy(binding, plugins / "SteamVR" / binding.name)
 
     openxr = REPO / "Unity" / "OpenXR"
     copy(openxr / "Managed" / "Unity.XR.OpenXR.dll", plugins / "Unity.XR.OpenXR.dll")
